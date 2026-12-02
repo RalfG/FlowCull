@@ -75,7 +75,8 @@ Two workflows in `.github/workflows/`:
   [cargo-packager](https://docs.crabnebula.dev/packager/) (configured under
   `[package.metadata.packager]` in `Cargo.toml`): NSIS and MSI installers plus a portable zip
   for Windows x64, NSIS and portable zip for Windows ARM64, `.deb` and AppImage for Linux x64,
-  and a universal `.dmg` for macOS. It then publishes a GitHub Release with generated notes.
+  and a universal `.dmg` for macOS. It then publishes a GitHub Release whose notes are the
+  matching version section of `CHANGELOG.md`, followed by GitHub's generated list of changes.
   To try a package locally: `cargo install cargo-packager`, then
   `cargo packager --release --formats nsis` (or `deb`, `dmg`, ...). Output lands in
   `target/packages/`.
