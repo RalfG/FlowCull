@@ -15,7 +15,6 @@ Package managers:
 
 ```sh
 winget install RalfG.FlowCull     # Windows
-scoop install extras/flowcull     # Windows, portable
 cargo install flowcull            # any platform, builds from source (Rust 1.95 or newer)
 ```
 

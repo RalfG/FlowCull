@@ -78,8 +78,7 @@ Two workflows in `.github/workflows/`:
   and a universal `.dmg` for macOS. It then publishes a GitHub Release whose notes are the
   matching version section of `CHANGELOG.md`, followed by GitHub's generated list of changes.
 - **`winget.yml`** runs when a release is published and opens a version-bump pull request on
-  [winget-pkgs](https://github.com/microsoft/winget-pkgs) for `RalfG.FlowCull`. Scoop's
-  `extras` bucket needs no workflow: Scoop auto-updates from the release page. `release.yml`
+  [winget-pkgs](https://github.com/microsoft/winget-pkgs) for `RalfG.FlowCull`. `release.yml`
   also publishes the crate to crates.io through trusted publishing (configured on crates.io
   under the crate's settings, no token in the repository).
   To try a package locally: `cargo install cargo-packager`, then
