@@ -4,8 +4,8 @@ This page explains what FlowCull is for, what it deliberately is not, and how to
 
 ## Aim
 
-FlowCull does one job: get a photographer from "a folder of shots" to "the keepers" as fast as
-possible. Every decision is judged against that:
+FlowCull has one job: to help you go from "a folder of shots" to "the keepers" as fast as
+possible. These are the projects priorities:
 
 1. **Speed first.** Flipping between photos must feel instant. A short, visible loading step when
    a folder opens is acceptable; waiting while culling is not.
@@ -25,6 +25,7 @@ possible. Every decision is judged against that:
 
 **Out of scope** (open an issue if you think one deserves an exception)
 
+- Automated culling, neither algorithmically or prediction-based.
 - Raw development, editing, color management, ratings beyond pick / reject, metadata editing.
 - Catalogs or databases. State lives next to the photos in `.flowcull.json`, nowhere else.
 - Cloud, sync, accounts, plugins.
@@ -70,9 +71,14 @@ Two workflows in `.github/workflows/`:
   Windows and macOS: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
   `cargo test`. A pull request must be green on all three before it is merged; run the same
   three commands locally first.
-- **`release.yml`** runs when a `v*` tag is pushed. It builds release binaries for Windows
-  (x64, ARM64), Linux (x64) and macOS (Apple silicon, Intel), packages each with the licenses,
-  README and changelog, and publishes a GitHub Release with generated notes.
+- **`release.yml`** runs when a `v*` tag is pushed. It builds installers with
+  [cargo-packager](https://docs.crabnebula.dev/packager/) (configured under
+  `[package.metadata.packager]` in `Cargo.toml`): NSIS and MSI installers plus a portable zip
+  for Windows x64, NSIS and portable zip for Windows ARM64, `.deb` and AppImage for Linux x64,
+  and a universal `.dmg` for macOS. It then publishes a GitHub Release with generated notes.
+  To try a package locally: `cargo install cargo-packager`, then
+  `cargo packager --release --formats nsis` (or `deb`, `dmg`, ...). Output lands in
+  `target/packages/`.
 
 Releasing: move the *Unreleased* section of `CHANGELOG.md` under the new version, bump
 `version` in `Cargo.toml`, commit, tag `vX.Y.Z` and push the tag.

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 ### Added
 
 - Folder view with a large preview and a filmstrip of surrounding photos.
@@ -22,3 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove rejects to the recycle bin or delete them permanently, after confirmation.
 - Parallel thumbnail generation on folder open; previews prefetched around the current photo.
 - Dark theme; application icon on all platforms.
+- Installers: NSIS and MSI (Windows x64), NSIS (Windows ARM64), `.deb` and AppImage (Linux
+  x64), universal `.dmg` (macOS), plus portable Windows zips.
+
+[Unreleased]: https://github.com/RalfG/FlowCull/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/RalfG/FlowCull/releases/tag/v0.1.0

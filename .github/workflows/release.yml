@@ -11,63 +11,99 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  build:
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+  windows:
+    name: windows-${{ matrix.arch }}
+    runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: windows-x64
-            os: windows-latest
+          - arch: x64
             target: x86_64-pc-windows-msvc
-            archive: zip
-          - name: windows-arm64
-            os: windows-latest
+            formats: nsis,wix
+          - arch: arm64
             target: aarch64-pc-windows-msvc
-            archive: zip
-          - name: linux-x64
-            os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            archive: tar.gz
-          - name: macos-arm64
-            os: macos-latest
-            target: aarch64-apple-darwin
-            archive: tar.gz
-          - name: macos-x64
-            os: macos-latest
-            target: x86_64-apple-darwin
-            archive: tar.gz
+            formats: nsis
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-      - name: Linux build dependencies
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev
+      - uses: cargo-bins/cargo-binstall@main
+      - run: cargo binstall -y cargo-packager
       - run: cargo build --release --target ${{ matrix.target }}
-      - name: Package
+      - run: cargo packager --release --formats ${{ matrix.formats }} --binaries-dir target/${{ matrix.target }}/release
+      - name: Collect
         shell: bash
         run: |
-          name="flowcull-${GITHUB_REF_NAME}-${{ matrix.name }}"
-          mkdir "$name"
-          cp README.md CHANGELOG.md LICENSE-APACHE LICENSE-MIT "$name/"
-          if [ "${{ runner.os }}" = "Windows" ]; then
-            cp "target/${{ matrix.target }}/release/flowcull.exe" "$name/"
-            7z a "$name.zip" "$name"
-          else
-            cp "target/${{ matrix.target }}/release/flowcull" "$name/"
-            tar czf "$name.tar.gz" "$name"
-          fi
+          mkdir dist
+          # The packager names by host arch; make the ARM64 build say so.
+          for f in target/packages/flowcull_*; do
+            mv "$f" "dist/$(basename "$f" | sed 's/_x64/_${{ matrix.arch }}/')"
+          done
+          cp "target/${{ matrix.target }}/release/flowcull.exe" .
+          7z a "dist/flowcull_${GITHUB_REF_NAME#v}_${{ matrix.arch }}-portable.zip" flowcull.exe README.md CHANGELOG.md LICENSE-APACHE LICENSE-MIT
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.name }}
-          path: flowcull-*.${{ matrix.archive }}
+          name: windows-${{ matrix.arch }}
+          path: dist/*
+
+  linux:
+    name: linux-x64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: cargo-bins/cargo-binstall@main
+      - run: cargo binstall -y cargo-packager
+      - name: Build dependencies (GTK for file dialogs, FUSE for AppImage tooling)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libfuse2t64 || sudo apt-get install -y libfuse2
+      - run: cargo build --release
+      - run: cargo packager --release --formats deb,appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: |
+            target/packages/*.deb
+            target/packages/*.AppImage
+
+  macos:
+    name: macos-universal
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - uses: cargo-bins/cargo-binstall@main
+      - run: cargo binstall -y cargo-packager
+      - run: cargo build --release --target aarch64-apple-darwin
+      - run: cargo build --release --target x86_64-apple-darwin
+      - name: Universal binary
+        run: |
+          mkdir -p target/universal/release
+          lipo -create -output target/universal/release/flowcull \
+            target/aarch64-apple-darwin/release/flowcull \
+            target/x86_64-apple-darwin/release/flowcull
+      - run: cargo packager --release --formats dmg --binaries-dir target/universal/release
+      - name: Collect
+        run: |
+          mkdir dist
+          for f in target/packages/*.dmg; do
+            mv "$f" "dist/$(basename "$f" | sed -E 's/_(aarch64|x64)\.dmg$/_universal.dmg/')"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: dist/*
 
   release:
-    needs: build
+    needs: [windows, linux, macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
