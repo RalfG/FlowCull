@@ -6,6 +6,8 @@ description = "Fast photo culling with raw/JPEG pair support"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
 repository = "https://github.com/RalfG/FlowCull"
+keywords = ["photo", "culling", "raw", "photography", "egui"]
+categories = ["multimedia::images", "gui"]
 # Keep sample photos and the README screenshot out of the crate.
 exclude = ["/samples", "/docs"]
 

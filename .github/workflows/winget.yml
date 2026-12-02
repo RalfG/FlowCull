@@ -1,0 +1,17 @@
+name: winget
+
+on:
+  release:
+    types: [released]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      # Opens a version-bump PR against microsoft/winget-pkgs from the RalfG/winget-pkgs fork.
+      # Needs a classic PAT with public_repo scope stored as the WINGET_TOKEN repository secret.
+      - uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: RalfG.FlowCull
+          installers-regex: '_(x64|arm64)-setup\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}

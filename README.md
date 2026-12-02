@@ -7,11 +7,19 @@ swipe, then export the keepers and trash the rest. Shows Fujifilm RAF, Nikon NEF
 Sony ARW, DNG and other raw formats through their embedded previews, so nothing waits on raw
 decoding.
 
-![FlowCull window: large preview, sidebar with pick/reject counts, filmstrip](docs/screenshot.webp)
+![FlowCull window: large preview, sidebar with pick/reject counts, filmstrip](https://raw.githubusercontent.com/RalfG/FlowCull/main/docs/screenshot.webp)
 
 ## Install
 
-Download the installer or portable build for your platform from the
+Package managers:
+
+```sh
+winget install RalfG.FlowCull     # Windows
+scoop install extras/flowcull     # Windows, portable
+cargo install flowcull            # any platform, builds from source (Rust 1.95 or newer)
+```
+
+Or download the installer or portable build for your platform from the
 [latest release](https://github.com/RalfG/FlowCull/releases/latest):
 
 | Platform | Files |
@@ -33,12 +41,6 @@ The builds are not code-signed, so the first start needs one extra step:
   ```
 
 - **Linux** AppImage: `chmod +x` the file if your file manager did not keep it executable.
-
-Or build from source (Rust 1.95 or newer):
-
-```sh
-cargo install --path .
-```
 
 ## Usage
 
