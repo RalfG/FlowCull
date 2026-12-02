@@ -24,7 +24,8 @@ trash = "5"
 [package.metadata.packager]
 product-name = "FlowCull"
 identifier = "com.github.ralfg.flowcull"
-icons = ["assets/icon.ico", "assets/icon-256.png", "assets/icon-1024.png"]
+# The "@2x" suffix tells the macOS .icns builder this 1024 px file is the retina 512 slot.
+icons = ["assets/icon.ico", "assets/icon-256.png", "assets/icon-512@2x.png"]
 category = "Photography"
 homepage = "https://github.com/RalfG/FlowCull"
 license-file = "LICENSE-MIT"
